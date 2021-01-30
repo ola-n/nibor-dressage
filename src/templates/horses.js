@@ -3,7 +3,7 @@ import { bindActionCreators } from 'redux';
 import { connect } from 'react-redux';
 import styled from '@emotion/styled';
 import { graphql } from 'gatsby';
-import Img from 'gatsby-image';
+import { GatsbyImage, getImage } from 'gatsby-plugin-image';
 
 import { colors, niborHorizontalGradient } from '@spec/colors/';
 import { setActivePage } from '@state/navigation/actions';
@@ -56,8 +56,9 @@ const Images = styled(Grid)(
   resetStyle
 );
 
-const Image = styled(Img)({
+const ImageWrapper = styled.div({
   maxHeight: 450,
+  overflow: 'hidden',
 });
 
 const DividerHeader = styled(Title1)({
@@ -74,13 +75,7 @@ const DividerLine = styled('div')({
   paddingTop: 16,
 });
 
-type Props = {
-  setActivePage: typeof setActivePage,
-  currentPage: string,
-  data: Object,
-};
-
-class HorsesPage extends React.Component<Props> {
+class HorsesPage extends React.Component {
   componentDidMount() {
     const { setActivePage, currentPage } = this.props;
 
@@ -107,6 +102,7 @@ class HorsesPage extends React.Component<Props> {
     } = markdownRemark.frontmatter;
 
     const pedigree = pedigrees[horsesSlug];
+    const heroImageData = getImage(heroImage);
 
     return (
       <Layout page={'horsesPage'}>
@@ -137,13 +133,18 @@ class HorsesPage extends React.Component<Props> {
                 <DividerLine />
 
                 <Images numberColumns="2">
-                  {images.map((image, key) => (
-                    <Image
-                      key={key}
-                      fluid={image.childImageSharp.fluid}
-                      loading="eager"
-                    />
-                  ))}
+                  {images.map((image, key) => {
+                    const imageData = getImage(image);
+                    return (
+                      <ImageWrapper key={key}>
+                        <GatsbyImage
+                          image={imageData}
+                          loading="eager"
+                          alt=""
+                        />
+                      </ImageWrapper>
+                    );
+                  })}
                 </Images>
               </MainContainer>
             </Banner>
@@ -202,23 +203,17 @@ export const query = graphql`
         withersHeight
         coverImage {
           childImageSharp {
-            fluid(maxWidth: 730, maxHeight: 520) {
-              ...GatsbyImageSharpFluid
-            }
+            gatsbyImageData(width: 730, height: 520, placeholder: BLURRED)
           }
         }
         heroImage {
           childImageSharp {
-            fluid(maxWidth: 1280, maxHeight: 720) {
-              ...GatsbyImageSharpFluid
-            }
+            gatsbyImageData(width: 1280, height: 720, placeholder: BLURRED)
           }
         }
         images {
           childImageSharp {
-            fluid(maxWidth: 720, quality: 90) {
-              ...GatsbyImageSharpFluid
-            }
+            gatsbyImageData(width: 720, quality: 90, placeholder: BLURRED)
           }
         }
       }

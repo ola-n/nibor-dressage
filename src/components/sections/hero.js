@@ -1,11 +1,10 @@
 // @flow
 import React from 'react';
 import styled from '@emotion/styled';
-import Img from 'gatsby-image';
+import { GatsbyImage, getImage } from 'gatsby-plugin-image';
 
 import { breakpoints } from '@spec/ui-spec';
 import { colors } from '@spec/colors/';
-//import routes from '../routes';
 
 import { Banner, MainContainer } from '@components/Grid';
 
@@ -59,13 +58,13 @@ const Spacer = styled.div({
   },
 });
 
-const TildedImage = styled(Img)(
+const TildedImageWrapper = styled.div(
   {
     width: '100%',
     height: '100%',
     minWidth: 724,
     maxWidth: 724,
-    position: 'absolute !important',
+    position: 'absolute',
     top: 0,
     right: 0,
     display: 'none',
@@ -110,10 +109,11 @@ const TildedImage = styled(Img)(
     }
 );
 
-const MobileImage = styled(Img)({
+const MobileImageWrapper = styled.div({
   width: '100%',
   height: 'auto',
   maxHeight: 290,
+  overflow: 'hidden',
 
   [breakpoints.landscapePhone]: {
     maxHeight: 450,
@@ -124,15 +124,6 @@ const MobileImage = styled(Img)({
   },
 });
 
-type Props = {
-  background?: string,
-  backgroundColor?: string,
-  children: Object,
-  heroImageDesktop: Object,
-  heroImageMobile?: Object,
-  wide?: boolean,
-};
-
 export const HeroSection = ({
   background,
   backgroundColor,
@@ -140,7 +131,10 @@ export const HeroSection = ({
   heroImageMobile,
   children,
   wide = false,
-}: Props) => {
+}) => {
+  const desktopImage = getImage(heroImageDesktop);
+  const mobileImage = heroImageMobile ? getImage(heroImageMobile) : null;
+
   return (
     <HeroRoot
       id={'hero-root'}
@@ -152,17 +146,20 @@ export const HeroSection = ({
         <Spacer />
       </HeroContent>
 
-      {!!heroImageMobile && (
-        <MobileImage
-          fluid={heroImageMobile.childImageSharp.fluid}
-        ></MobileImage>
+      {!!mobileImage && (
+        <MobileImageWrapper>
+          <GatsbyImage image={mobileImage} alt="" />
+        </MobileImageWrapper>
       )}
-      <TildedImage
-        imgStyle={{ objectPosition: 'left center' }}
-        fluid={heroImageDesktop.childImageSharp.fluid}
-        loading="eager"
-        wide={wide}
-      />
+      <TildedImageWrapper wide={wide}>
+        <GatsbyImage
+          image={desktopImage}
+          objectPosition="left center"
+          loading="eager"
+          style={{ width: '100%', height: '100%' }}
+          alt=""
+        />
+      </TildedImageWrapper>
     </HeroRoot>
   );
 };

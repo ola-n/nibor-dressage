@@ -1,7 +1,7 @@
 // @flow
 import React from 'react';
 import styled from '@emotion/styled';
-import Img from 'gatsby-image';
+import { GatsbyImage, getImage } from 'gatsby-plugin-image';
 
 import { breakpoints, spacing } from '@spec/ui-spec';
 import { colors } from '@spec/colors/';
@@ -13,7 +13,6 @@ import { Button } from '../Button';
 import ArrowLink from '@components/ArrowLink';
 
 import largeArrowBlue from '@images/common/arrow-large-blue.svg';
-//import largeArrowYellow from '@images/common/arrow-large-yellow.svg';
 
 const cardWidth = {
   xTiny: 270,
@@ -143,7 +142,7 @@ const NewsCard = styled('div')({
   },
 });
 
-const Image = styled(Img)({
+const ImageWrapper = styled('div')({
   width: '100%',
   height: 150,
 
@@ -226,11 +225,7 @@ const ArrowNext = styled('img')(
     }
 );
 
-type Props = {
-  firstArticles: Array<Object>,
-};
-
-export class NewsSection extends React.Component<Props> {
+export class NewsSection extends React.Component {
   state = {
     selectedIndex: 0,
   };
@@ -261,38 +256,43 @@ export class NewsSection extends React.Component<Props> {
             <Wrapper>
               <NewsList style={{ transform: `translateX(${transform}%)` }}>
                 {!!firstArticles &&
-                  firstArticles.map((article, key) => (
-                    <Padder key={key}>
-                      <NewsCard>
-                        <Image
-                          fluid={
-                            article.node.frontmatter.image.childImageSharp.fluid
-                          }
-                        />
-                        <TextWrap>
-                          <Display4>{article.node.frontmatter.title}</Display4>
-                          <Body2>{article.node.excerpt}</Body2>
-                          <div
-                            style={{
-                              display: 'flex',
-                              flexDirection: 'row-reverse',
-                              alignItems: 'flex-end',
-                              height: '100%',
-                              flex: 1,
-                            }}
-                          >
-                            <ArrowLink
-                              bold
-                              inverted={'true'}
-                              to={article.node.frontmatter.path}
+                  firstArticles.map((article, key) => {
+                    const articleImage = getImage(article.node.frontmatter.image);
+                    return (
+                      <Padder key={key}>
+                        <NewsCard>
+                          <ImageWrapper>
+                            <GatsbyImage
+                              image={articleImage}
+                              style={{ width: '100%', height: '100%' }}
+                              alt=""
+                            />
+                          </ImageWrapper>
+                          <TextWrap>
+                            <Display4>{article.node.frontmatter.title}</Display4>
+                            <Body2>{article.node.excerpt}</Body2>
+                            <div
+                              style={{
+                                display: 'flex',
+                                flexDirection: 'row-reverse',
+                                alignItems: 'flex-end',
+                                height: '100%',
+                                flex: 1,
+                              }}
                             >
-                              Till inlägget
-                            </ArrowLink>
-                          </div>
-                        </TextWrap>
-                      </NewsCard>
-                    </Padder>
-                  ))}
+                              <ArrowLink
+                                bold
+                                inverted={'true'}
+                                to={article.node.frontmatter.path}
+                              >
+                                Till inlägget
+                              </ArrowLink>
+                            </div>
+                          </TextWrap>
+                        </NewsCard>
+                      </Padder>
+                    );
+                  })}
                 {/* This last item is needed to get snapping to work properly in mobile */}
                 <div
                   style={{

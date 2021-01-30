@@ -137,9 +137,7 @@ export const query = graphql`
         categorySlug
         image {
           childImageSharp {
-            fluid(maxWidth: 1280, maxHeight: 720) {
-              ...GatsbyImageSharpFluid
-            }
+            gatsbyImageData(width: 1280, height: 720, placeholder: BLURRED)
           }
           publicURL
         }

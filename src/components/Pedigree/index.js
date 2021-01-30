@@ -1,6 +1,6 @@
 import React from 'react';
 import styled from '@emotion/styled';
-import { css } from '@emotion/core';
+import { css } from '@emotion/react';
 import { space, color } from 'styled-system';
 
 import { colors } from '@spec/colors/';

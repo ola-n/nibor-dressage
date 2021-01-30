@@ -77,7 +77,7 @@ export const query = graphql`
   query BlogCategoryQuery($categorySlug: String!) {
     posts: allMarkdownRemark(
       filter: { frontmatter: { categorySlug: { eq: $categorySlug } } }
-      sort: { order: DESC, fields: [frontmatter___date] }
+      sort: { frontmatter: { date: DESC } }
     ) {
       edges {
         node {
@@ -94,9 +94,7 @@ export const query = graphql`
             categorySlug
             image {
               childImageSharp {
-                fluid(maxWidth: 1280, maxHeight: 720) {
-                  ...GatsbyImageSharpFluid
-                }
+                gatsbyImageData(width: 1280, height: 720, placeholder: BLURRED)
               }
             }
           }
@@ -108,7 +106,7 @@ export const query = graphql`
       }
     }
     allCategories: allMarkdownRemark {
-      group(field: frontmatter___categorySlug) {
+      group(field: { frontmatter: { categorySlug: SELECT } }) {
         slug: fieldValue
         totalCount
         edges {

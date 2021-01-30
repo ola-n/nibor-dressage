@@ -2,7 +2,7 @@
 import React from 'react';
 import styled from '@emotion/styled';
 import { Link, useStaticQuery, graphql } from 'gatsby';
-import Img from 'gatsby-image';
+import { GatsbyImage, getImage } from 'gatsby-plugin-image';
 
 import { breakpoints, spacing } from '@spec/ui-spec';
 import { easeOut500 } from '@spec/animations';
@@ -53,13 +53,9 @@ const HorseGrid = styled.div({
   display: 'grid',
   gridColumnGap: '15px',
   gridTemplateColumns: '1fr 1fr 1fr',
-
-  [breakpoints.desktopLarge]: {
-    //gridColumnGap: '30px',
-  },
 });
 
-const Image = styled(Img)({
+const ImageWrapper = styled.div({
   display: 'none',
 
   [breakpoints.desktopSmall]: {
@@ -69,7 +65,7 @@ const Image = styled(Img)({
   },
 });
 
-const Thumb = styled(Img)({
+const ThumbWrapper = styled.div({
   transition: `transform 200ms ${easeOut500}`,
   maxWidth: 122,
   height: 'auto',
@@ -103,52 +99,57 @@ export const HorsesSection = () => {
     query {
       horsesImage: file(relativePath: { eq: "flygfoto/hagar.jpg" }) {
         childImageSharp {
-          fluid(maxWidth: 593) {
-            ...GatsbyImageSharpFluid
-          }
+          gatsbyImageData(width: 593, placeholder: BLURRED)
         }
       }
       thumb1: file(relativePath: { eq: "hastar/thumb1.jpg" }) {
         childImageSharp {
-          fluid(maxWidth: 330) {
-            ...GatsbyImageSharpFluid
-          }
+          gatsbyImageData(width: 330, placeholder: BLURRED)
         }
       }
       thumb2: file(relativePath: { eq: "hastar/thumb2.jpg" }) {
         childImageSharp {
-          fluid(maxWidth: 330) {
-            ...GatsbyImageSharpFluid
-          }
+          gatsbyImageData(width: 330, placeholder: BLURRED)
         }
       }
       thumb3: file(relativePath: { eq: "hastar/thumb3.jpg" }) {
         childImageSharp {
-          fluid(maxWidth: 330) {
-            ...GatsbyImageSharpFluid
-          }
+          gatsbyImageData(width: 330, placeholder: BLURRED)
         }
       }
     }
   `);
 
+  const horsesImage = getImage(data.horsesImage);
+  const thumb1 = getImage(data.thumb1);
+  const thumb2 = getImage(data.thumb2);
+  const thumb3 = getImage(data.thumb3);
+
   return (
     <Root>
       <HorseMC>
         <MainGrid>
-          <Image fluid={data.horsesImage.childImageSharp.fluid}></Image>
+          <ImageWrapper>
+            <GatsbyImage image={horsesImage} alt="" />
+          </ImageWrapper>
 
           <HorseContent>
             <Display3>Våra hästar</Display3>
             <HorseGrid>
               <Link to={routes.HORSES}>
-                <Thumb fluid={data.thumb1.childImageSharp.fluid}></Thumb>
+                <ThumbWrapper>
+                  <GatsbyImage image={thumb1} alt="" />
+                </ThumbWrapper>
               </Link>
               <Link to={routes.HORSES}>
-                <Thumb fluid={data.thumb2.childImageSharp.fluid}></Thumb>
+                <ThumbWrapper>
+                  <GatsbyImage image={thumb2} alt="" />
+                </ThumbWrapper>
               </Link>
               <Link to={routes.HORSES}>
-                <Thumb fluid={data.thumb3.childImageSharp.fluid}></Thumb>
+                <ThumbWrapper>
+                  <GatsbyImage image={thumb3} alt="" />
+                </ThumbWrapper>
               </Link>
             </HorseGrid>
             <Body1 mt={spacing.s} mb={spacing.m}>

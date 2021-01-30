@@ -124,7 +124,7 @@ export const query = graphql`
     }
     articles: allMarkdownRemark(
       filter: { frontmatter: { layout: { eq: "blog" } } }
-      sort: { order: DESC, fields: [frontmatter___date] }
+      sort: { frontmatter: { date: DESC } }
     ) {
       edges {
         node {
@@ -142,9 +142,7 @@ export const query = graphql`
             categorySlug
             image {
               childImageSharp {
-                fluid(maxWidth: 327, maxHeight: 202) {
-                  ...GatsbyImageSharpFluid
-                }
+                gatsbyImageData(width: 327, height: 202, placeholder: BLURRED)
               }
             }
           }

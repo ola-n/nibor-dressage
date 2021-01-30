@@ -1,7 +1,7 @@
 // @flow
 import styled from '@emotion/styled';
 import { breakpoints, spacing } from '@spec/ui-spec';
-import { css } from '@emotion/core';
+import { css } from '@emotion/react';
 import { space } from 'styled-system';
 
 export const Banner = styled.div(

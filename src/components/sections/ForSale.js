@@ -2,7 +2,7 @@
 import React from 'react';
 import styled from '@emotion/styled';
 import { useStaticQuery, graphql } from 'gatsby';
-import Img from 'gatsby-image';
+import { GatsbyImage, getImage } from 'gatsby-plugin-image';
 
 import { breakpoints, spacing } from '@spec/ui-spec';
 import { colors } from '@spec/colors/';
@@ -70,8 +70,9 @@ const ImageWrap = styled('div')(
   }
 );
 
-const Image = styled(Img)({
+const ImageWrapper = styled('div')({
   maxHeight: 280,
+  overflow: 'hidden',
   '& img': { objectPosition: '50% 53% !important' },
 
   [breakpoints.tablet]: {
@@ -98,13 +99,13 @@ export const ForSaleSection = () => {
     query {
       horseImage: file(relativePath: { eq: "hastar/for-sale.jpg" }) {
         childImageSharp {
-          fluid(maxWidth: 593) {
-            ...GatsbyImageSharpFluid
-          }
+          gatsbyImageData(width: 593, placeholder: BLURRED)
         }
       }
     }
   `);
+
+  const horseImage = getImage(data.horseImage);
 
   return (
     <Root color={colors.primary_blue}>
@@ -120,7 +121,9 @@ export const ForSaleSection = () => {
             </ArrowLink>
           </TextWrap>
           <ImageWrap>
-            <Image fluid={data.horseImage.childImageSharp.fluid} />
+            <ImageWrapper>
+              <GatsbyImage image={horseImage} alt="" />
+            </ImageWrapper>
             <ImageCover />
           </ImageWrap>
         </SaleGrid>

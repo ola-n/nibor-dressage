@@ -277,7 +277,7 @@ export const query = graphql`
     }
     horses: allMarkdownRemark(
       filter: { frontmatter: { layout: { eq: "horses" } } }
-      sort: { order: DESC, fields: [frontmatter___date] }
+      sort: { frontmatter: { date: DESC } }
     ) {
       edges {
         node {
@@ -286,9 +286,7 @@ export const query = graphql`
             horsesSlug
             coverImage {
               childImageSharp {
-                fluid(maxWidth: 720, quality: 90) {
-                  ...GatsbyImageSharpFluid
-                }
+                gatsbyImageData(width: 720, quality: 90, placeholder: BLURRED)
               }
             }
 

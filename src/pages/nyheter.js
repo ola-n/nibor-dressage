@@ -134,7 +134,7 @@ export const query = graphql`
     }
     articles: allMarkdownRemark(
       filter: { frontmatter: { layout: { eq: "blog" } } }
-      sort: { order: DESC, fields: [frontmatter___date] }
+      sort: { frontmatter: { date: DESC } }
     ) {
       edges {
         node {
@@ -152,9 +152,7 @@ export const query = graphql`
             categorySlug
             image {
               childImageSharp {
-                fluid(maxWidth: 750, maxHeight: 450) {
-                  ...GatsbyImageSharpFluid
-                }
+                gatsbyImageData(width: 750, height: 450, placeholder: BLURRED)
               }
             }
           }
@@ -162,7 +160,7 @@ export const query = graphql`
       }
     }
     categories: allMarkdownRemark {
-      group(field: frontmatter___categorySlug) {
+      group(field: { frontmatter: { categorySlug: SELECT } }) {
         slug: fieldValue
         totalCount
         edges {

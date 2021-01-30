@@ -1,10 +1,9 @@
 // @flow
 import * as React from 'react';
 import { useState } from 'react';
-import { useMixpanel } from 'gatsby-plugin-mixpanel';
 import Helmet from 'react-helmet';
 import styled from '@emotion/styled';
-import { Global, css } from '@emotion/core';
+import { Global, css } from '@emotion/react';
 
 import { getScrollBarWidth } from '../utils/getScrollBarWidth';
 import config from '../config/siteConfig';
@@ -45,12 +44,6 @@ type Props = {
 
 const Layout = ({ page, children }: Props) => {
   const [navMenuOpen, setOpen] = useState(false);
-  const mixpanel = useMixpanel();
-
-  // Seems fubar and not really happy during SSR
-  if (typeof window !== 'undefined' && window) {
-    mixpanel.track('Page.Seen', { page: page });
-  }
 
   function toggleNavMenu() {
     setOpen(!navMenuOpen);

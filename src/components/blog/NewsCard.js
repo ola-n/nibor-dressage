@@ -1,7 +1,7 @@
 // @flow
 import React from 'react';
 import { Link } from 'gatsby';
-import Img from 'gatsby-image';
+import { GatsbyImage, getImage } from 'gatsby-plugin-image';
 import styled from '@emotion/styled';
 import { space } from 'styled-system';
 
@@ -27,7 +27,7 @@ const ImageWrap = styled('div')({
   overflow: 'hidden',
 });
 
-const Image = styled(Img)({
+const ImageWrapper = styled('div')({
   transform: 'scale(1)',
   transition: `.3s ${easeOut500}`,
 
@@ -54,15 +54,6 @@ const CategoryText = styled(Body3)({
   '&:hover': { color: colors.primary_blue },
 });
 
-type Props = {
-  image: Object,
-  slug: string,
-  title: string,
-  category: string,
-  date: string,
-  categorySlug: string,
-};
-
 export const NewsCard = ({
   title,
   image,
@@ -70,12 +61,16 @@ export const NewsCard = ({
   category,
   categorySlug,
   date,
-}: Props) => {
+}) => {
+  const gatsbyImage = getImage(image);
+
   return (
     <Root>
       <Link to={`${routes.NEWS}${slug}`}>
         <ImageWrap>
-          <Image fluid={image.childImageSharp.fluid} loading="eager"></Image>
+          <ImageWrapper>
+            <GatsbyImage image={gatsbyImage} loading="eager" alt="" />
+          </ImageWrapper>
         </ImageWrap>
       </Link>
       <Text pt={spacing.s} pb={spacing.t} px={spacing.s}>

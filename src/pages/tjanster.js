@@ -4,7 +4,7 @@ import { graphql } from 'gatsby';
 import { bindActionCreators } from 'redux';
 import { connect } from 'react-redux';
 import styled from '@emotion/styled';
-import { css } from '@emotion/core';
+import { css } from '@emotion/react';
 
 import { setActivePage } from '@state/navigation/actions';
 import { spacing, breakpoints } from '@spec/ui-spec';

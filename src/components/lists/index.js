@@ -1,7 +1,7 @@
 // import React from 'react';
 // @flow
 import styled from '@emotion/styled';
-import { css } from '@emotion/core';
+import { css } from '@emotion/react';
 import { colors } from '@spec/colors/';
 //import chevron from '@docly/web-ui/images/icons/chevron.svg';
 

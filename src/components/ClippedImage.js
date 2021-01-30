@@ -1,5 +1,5 @@
 import React from 'react';
-import Img from 'gatsby-image';
+import { GatsbyImage, getImage } from 'gatsby-plugin-image';
 import styled from '@emotion/styled';
 import { space } from 'styled-system';
 
@@ -62,7 +62,7 @@ const Clipper = styled.div(
   }
 );
 
-const Image = styled(Img)(
+const ImageWrapper = styled.div(
   ({ animated }) => {
     if (animated) {
       return {
@@ -92,17 +92,8 @@ const Image = styled(Img)(
  * paddingReset: Should be used if the image should stretch out to the edges
  *               of the page ie not get padded by MainContainer on mobile.
  */
-type Props = {
-  image: Object,
-  desktopSquare: boolean,
-  imgStyle: Object,
-  paddingReset: boolean,
-  clipperPos: string,
-  style: Object,
-  animated: boolean,
-};
 
-const ClippedImage = (props: Props) => {
+const ClippedImage = (props) => {
   const {
     desktopSquare,
     paddingReset,
@@ -113,17 +104,23 @@ const ClippedImage = (props: Props) => {
     style,
   } = props;
 
+  const gatsbyImage = getImage(image);
+
   return (
     <Root {...props}>
-      <Image
-        fluid={image.childImageSharp.fluid}
+      <ImageWrapper
         desktopSquare={desktopSquare}
-        imgStyle={imgStyle}
         paddingReset={paddingReset}
         style={style}
         animated={animated}
-        loading="eager"
-      />
+      >
+        <GatsbyImage
+          image={gatsbyImage}
+          imgStyle={imgStyle}
+          loading="eager"
+          alt=""
+        />
+      </ImageWrapper>
       <Clipper clipperPos={clipperPos} />
     </Root>
   );
