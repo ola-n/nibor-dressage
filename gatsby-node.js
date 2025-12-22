@@ -1,7 +1,11 @@
 const path = require(`path`);
 const slugify = require('slugify');
 const { createFilePath } = require('gatsby-source-filesystem');
-const routes = require('./src/routes');
+
+// Inline routes since TypeScript file can't be required directly
+const routes = {
+  NEWS: '/nyheter/',
+};
 
 exports.onCreateNode = ({ node, getNode, actions }) => {
   const { createNodeField } = actions;
@@ -42,6 +46,9 @@ exports.onCreateNode = ({ node, getNode, actions }) => {
   }
 };
 
+// Schema customization to handle image types properly
+// This prevents errors when image fields are empty strings
+// Reference: https://stackoverflow.com/questions/54292012/handle-empty-strings-as-image-paths-when-using-gatsby-transformer-sharp
 exports.createSchemaCustomization = ({ actions }) => {
   const { createTypes } = actions;
   const typeDefs = `
@@ -50,6 +57,9 @@ exports.createSchemaCustomization = ({ actions }) => {
     }
     type Frontmatter {
       images: [File] @fileByRelativePath
+      coverImage: File @fileByRelativePath
+      heroImage: File @fileByRelativePath
+      image: File @fileByRelativePath
       decorations: String
       offsprings: String
     }
@@ -60,18 +70,19 @@ exports.createSchemaCustomization = ({ actions }) => {
 exports.createPages = async ({ graphql, actions }) => {
   const { createPage } = actions;
 
-  await graphql(`
+  // Gatsby 5 uses new sort syntax
+  const result = await graphql(`
     query {
       blogPosts: allMarkdownRemark(
         filter: { frontmatter: { layout: { eq: "blog" } } }
-        sort: { order: DESC, fields: [frontmatter___date] }
+        sort: { frontmatter: { date: DESC } }
       ) {
         edges {
           node {
             id
             html
             frontmatter {
-              date: date(formatString: "YYYY-MM-DD")
+              date(formatString: "YYYY-MM-DD")
               layout
               slug
               path
@@ -86,14 +97,14 @@ exports.createPages = async ({ graphql, actions }) => {
       }
       horses: allMarkdownRemark(
         filter: { frontmatter: { layout: { eq: "horses" } } }
-        sort: { order: DESC, fields: [frontmatter___date] }
+        sort: { frontmatter: { date: DESC } }
       ) {
         edges {
           node {
             id
             html
             frontmatter {
-              date: date(formatString: "YYYY-MM-DD")
+              date(formatString: "YYYY-MM-DD")
               layout
               horsesSlug
               path
@@ -106,80 +117,82 @@ exports.createPages = async ({ graphql, actions }) => {
         }
       }
     }
-  `).then(({ data }) => {
-    if (!data) {
-      console.error('No data to create pages with');
-      return;
-    }
+  `);
 
-    /************  Create news-pages ************/
-    const blogTemplate = path.resolve(`./src/templates/blog-post.js`);
-    const blogPosts = data.blogPosts.edges;
+  if (result.errors) {
+    console.error('GraphQL query errors:', result.errors);
+    return;
+  }
 
-    blogPosts.forEach(({ node }, index) => {
-      const {
-        fields: { slug },
-      } = node;
+  const data = result.data;
 
-      //since most recent(date) is first, "prev" is "next" and vice versa
-      const next = index === 0 ? null : blogPosts[index - 1].node;
-      const prev =
-        index === blogPosts.length - 1 ? null : blogPosts[index + 1].node;
+  if (!data) {
+    console.error('No data to create pages with');
+    return;
+  }
 
-      createPage({
-        path: node.frontmatter.path,
-        component: blogTemplate,
-        context: {
-          // Data passed to context is available
-          // in page queries as GraphQL variables.
-          ...node, // TODO: Remove!
-          prev,
-          next,
-          slug,
-        },
-      });
-    });
+  /************  Create news-pages ************/
+  const blogTemplate = path.resolve(`./src/templates/blog-post.tsx`);
+  const blogPosts = data.blogPosts.edges;
 
-    /************  Create category-pages ************/
-    const blogCategoryTemplate = path.resolve(
-      `./src/templates/blog-category-view.js`
-    );
-    const categories = blogPosts.reduce(
-      (acc, current) => {
-        acc.push(current.node.frontmatter.categorySlug);
-        return acc;
+  blogPosts.forEach(({ node }, index) => {
+    const {
+      fields: { slug },
+    } = node;
+
+    // Since most recent (date) is first, "prev" is "next" and vice versa
+    const next = index === 0 ? null : blogPosts[index - 1].node;
+    const prev =
+      index === blogPosts.length - 1 ? null : blogPosts[index + 1].node;
+
+    createPage({
+      path: node.frontmatter.path,
+      component: blogTemplate,
+      context: {
+        prev,
+        next,
+        slug,
       },
-      [] // initial value
-    );
-
-    categories.forEach(category => {
-      createPage({
-        path: `${routes.NEWS}${category}`,
-        component: blogCategoryTemplate,
-        context: {
-          categorySlug: category,
-        },
-      });
     });
+  });
 
-    /************  Create horses-pages ************/
-    const horseTemplate = path.resolve(`./src/templates/horses.js`);
-    const horsesPosts = data.horses.edges;
+  /************  Create category-pages ************/
+  const blogCategoryTemplate = path.resolve(
+    `./src/templates/blog-category-view.tsx`
+  );
+  const categories = blogPosts.reduce(
+    (acc, current) => {
+      acc.push(current.node.frontmatter.categorySlug);
+      return acc;
+    },
+    [] // initial value
+  );
 
-    horsesPosts.forEach(({ node }) => {
-      const {
-        fields: { horsesSlug },
-      } = node;
+  categories.forEach(category => {
+    createPage({
+      path: `${routes.NEWS}${category}`,
+      component: blogCategoryTemplate,
+      context: {
+        categorySlug: category,
+      },
+    });
+  });
 
-      createPage({
-        path: node.frontmatter.path,
-        component: horseTemplate,
-        context: {
-          // Data passed to context is available
-          // in page queries as GraphQL variables.
-          horsesSlug,
-        },
-      });
+  /************  Create horses-pages ************/
+  const horseTemplate = path.resolve(`./src/templates/horses.tsx`);
+  const horsesPosts = data.horses.edges;
+
+  horsesPosts.forEach(({ node }) => {
+    const {
+      fields: { horsesSlug },
+    } = node;
+
+    createPage({
+      path: node.frontmatter.path,
+      component: horseTemplate,
+      context: {
+        horsesSlug,
+      },
     });
   });
 };
