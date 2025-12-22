@@ -7,9 +7,7 @@ module.exports = {
           browsers: [">0.25%", "not dead"]
         }
       }
-    ],
-    "@babel/preset-flow"
+    ]
   ],
   plugins: []
 };
-

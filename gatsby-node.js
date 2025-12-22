@@ -1,7 +1,11 @@
 const path = require(`path`);
 const slugify = require('slugify');
 const { createFilePath } = require('gatsby-source-filesystem');
-const routes = require('./src/routes');
+
+// Inline routes since TypeScript file can't be required directly
+const routes = {
+  NEWS: '/nyheter/',
+};
 
 exports.onCreateNode = ({ node, getNode, actions }) => {
   const { createNodeField } = actions;
@@ -128,7 +132,7 @@ exports.createPages = async ({ graphql, actions }) => {
   }
 
   /************  Create news-pages ************/
-  const blogTemplate = path.resolve(`./src/templates/blog-post.js`);
+  const blogTemplate = path.resolve(`./src/templates/blog-post.tsx`);
   const blogPosts = data.blogPosts.edges;
 
   blogPosts.forEach(({ node }, index) => {
@@ -154,7 +158,7 @@ exports.createPages = async ({ graphql, actions }) => {
 
   /************  Create category-pages ************/
   const blogCategoryTemplate = path.resolve(
-    `./src/templates/blog-category-view.js`
+    `./src/templates/blog-category-view.tsx`
   );
   const categories = blogPosts.reduce(
     (acc, current) => {
@@ -175,7 +179,7 @@ exports.createPages = async ({ graphql, actions }) => {
   });
 
   /************  Create horses-pages ************/
-  const horseTemplate = path.resolve(`./src/templates/horses.js`);
+  const horseTemplate = path.resolve(`./src/templates/horses.tsx`);
   const horsesPosts = data.horses.edges;
 
   horsesPosts.forEach(({ node }) => {
