@@ -5,9 +5,10 @@ import { space } from 'styled-system';
 
 import { spacing, breakpoints } from '@spec/ui-spec';
 import { colors } from '@spec/colors/';
-import routes from '../../routes';
+import { useSiteContext } from '../../state/SiteContext';
 
-import logo from '@images/logo/nibor-footer.svg';
+import horseLogo from '@images/logo/nibor-footer.svg';
+import kartLogo from '../../carting/assets/kart.png';
 import { MainContainer } from '@components/Grid';
 import { Display4, Body2, Body3 } from '@components/Typography';
 
@@ -88,6 +89,21 @@ const Logo = styled('img')({
   margin: 0,
 });
 
+const KartLogo = styled.div<{ iconUrl: string }>(({ iconUrl }) => ({
+  margin: 0,
+  width: 60,
+  height: 60,
+  background: '#ea9624',
+  maskImage: `url(${iconUrl})`,
+  maskSize: 'contain',
+  maskRepeat: 'no-repeat',
+  maskPosition: 'center',
+  WebkitMaskImage: `url(${iconUrl})`,
+  WebkitMaskSize: 'contain',
+  WebkitMaskRepeat: 'no-repeat',
+  WebkitMaskPosition: 'center',
+}));
+
 const FooterLink = styled(Link)(
   {
     color: colors.secondary_grey_800,
@@ -121,6 +137,9 @@ const TextLink = styled.a(
 );
 
 const FooterComponent = () => {
+  const { navLinks, section } = useSiteContext();
+  const isCarting = section === 'carting';
+
   return (
     <FooterRoot py={spacing.m}>
       <FooterContent>
@@ -131,10 +150,14 @@ const FooterComponent = () => {
                 Kontakta oss
               </Display4>
               <Body2 color={colors.tertiary_blue} style={{ marginBottom: 2 }}>
-                <TextLink href="mailto:mika@nibor.se">mika@nibor.se</TextLink>
+                <TextLink href={`mailto:${isCarting ? 'robin' : 'mika'}@nibor.se`}>
+                  {isCarting ? 'robin' : 'mika'}@nibor.se
+                </TextLink>
               </Body2>
               <Body2 color={colors.tertiary_blue} style={{ marginBottom: 2 }}>
-                <TextLink href="tel:+46707178917">0707 - 17 89 17</TextLink>
+                <TextLink href={isCarting ? 'tel:+46706984733' : 'tel:+46707178917'}>
+                  {isCarting ? '0706 - 98 47 33' : '0707 - 17 89 17'}
+                </TextLink>
               </Body2>
             </Column>
             <Column>
@@ -142,10 +165,10 @@ const FooterComponent = () => {
                 Adress
               </Display4>
               <Body2 color={colors.tertiary_blue} style={{ marginBottom: 2 }}>
-                Nibor Dressage PRE
+                {isCarting ? 'Nibor Karting' : 'Nibor Dressage PRE'}
               </Body2>
               <Body2 color={colors.tertiary_blue} style={{ marginBottom: 2 }}>
-                Gränskullavägen 7
+                {isCarting ? 'Gränskullavägen 5' : 'Gränskullavägen 7'}
               </Body2>
               <Body2
                 color={colors.tertiary_blue}
@@ -156,19 +179,21 @@ const FooterComponent = () => {
             </Column>
           </ContactCol>
           <ColumnLogo>
-            <Logo src={logo} />
+            {isCarting ? (
+              <KartLogo iconUrl={kartLogo} />
+            ) : (
+              <Logo src={horseLogo} />
+            )}
           </ColumnLogo>
         </Row>
 
         <Row2>
           <NavigationRow>
-            <FooterLink to={routes.HORSES}>Hästarna</FooterLink>
-            <FooterLink to={routes.NEWS}>Nyheter</FooterLink>
-            <FooterLink to={routes.FACILITY}>Anläggningen</FooterLink>
-            <FooterLink to={routes.TEAM}>Teamet</FooterLink>
-            <FooterLink to={routes.SERVICES}>Tjänster</FooterLink>
-            <FooterLink to={routes.CONTACT}>Kontakt</FooterLink>
-            <FooterLink to={routes.COOKIES}>Cookies</FooterLink>
+            {navLinks.map((link) => (
+              <FooterLink key={link.route} to={link.route}>
+                {link.label}
+              </FooterLink>
+            ))}
           </NavigationRow>
           <Column>
             <Body3 color={colors.secondary_grey_800}>
