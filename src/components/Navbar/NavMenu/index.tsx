@@ -3,10 +3,10 @@ import { navigate } from 'gatsby';
 import { connect } from 'react-redux';
 import styled from '@emotion/styled';
 
-import routes from '../../../routes';
 import { colors } from '@spec/colors/';
 import { zIndexDefinition } from '@spec/ui-spec';
 import { animationTimings } from '@spec/animations';
+import { useSiteContext } from '../../../state/SiteContext';
 
 import { NavMenuLink } from '@components/Typography';
 import Burger from '../Burger';
@@ -49,92 +49,56 @@ const NavLinks = styled.nav({
   width: '100%',
 });
 
-interface Props {
+interface NavMenuInnerProps {
   navMenuOpen: boolean;
   setOpen: () => void;
   currentPage: string;
 }
 
-class NavMenu extends React.Component<Props> {
-  render() {
-    const { navMenuOpen, setOpen, currentPage } = this.props;
+const NavMenuInner: React.FC<NavMenuInnerProps> = ({
+  navMenuOpen,
+  setOpen,
+  currentPage,
+}) => {
+  const { navLinks } = useSiteContext();
 
-    return (
-      <StyledMenu open={navMenuOpen}>
-        <BurgerWrap>
-          <Burger
-            navMenuOpen={navMenuOpen}
-            setOpen={setOpen}
-            navMenuButton={true}
-          />
-        </BurgerWrap>
-        <NavLinks>
+  return (
+    <StyledMenu open={navMenuOpen}>
+      <BurgerWrap>
+        <Burger
+          navMenuOpen={navMenuOpen}
+          setOpen={setOpen}
+          navMenuButton={true}
+        />
+      </BurgerWrap>
+      <NavLinks>
+        {navLinks.map((link) => (
           <NavMenuLink
-            selected={currentPage === routes.HORSES}
+            key={link.route}
+            selected={currentPage === link.route}
             onClick={() => {
               setOpen();
               setTimeout(() => {
-                navigate(routes.HORSES);
+                navigate(link.route);
               }, animationTimings.navMenuAnimationTime);
             }}
           >
-            HÄSTARNA
+            {link.label}
           </NavMenuLink>
-          <NavMenuLink
-            selected={currentPage === routes.NEWS}
-            onClick={() => {
-              setOpen();
-              setTimeout(() => {
-                navigate(routes.NEWS);
-              }, animationTimings.navMenuAnimationTime);
-            }}
-          >
-            NYHETER
-          </NavMenuLink>
-          <NavMenuLink
-            selected={currentPage === routes.FACILITY}
-            onClick={() => {
-              setOpen();
-              setTimeout(() => {
-                navigate(routes.FACILITY);
-              }, animationTimings.navMenuAnimationTime);
-            }}
-          >
-            ANLÄGGNINGEN
-          </NavMenuLink>
-          <NavMenuLink
-            selected={currentPage === routes.SERVICES}
-            onClick={() => {
-              setOpen();
-              setTimeout(() => {
-                navigate(routes.SERVICES);
-              }, animationTimings.navMenuAnimationTime);
-            }}
-          >
-            TJÄNSTER
-          </NavMenuLink>
-          <NavMenuLink
-            selected={currentPage === routes.CONTACT}
-            onClick={() => {
-              setOpen();
-              setTimeout(() => {
-                navigate(routes.CONTACT);
-              }, animationTimings.navMenuAnimationTime);
-            }}
-          >
-            KONTAKT
-          </NavMenuLink>
-        </NavLinks>
-      </StyledMenu>
-    );
-  }
-}
-
-const mapStateToProps = (state: any) => {
-  return {
-    currentPage: state.navigation.currentPage,
-  };
+        ))}
+      </NavLinks>
+    </StyledMenu>
+  );
 };
 
-export default connect(mapStateToProps, null)(NavMenu);
+interface StateProps {
+  currentPage: string;
+}
 
+const mapStateToProps = (state: { navigation: { currentPage: string } }): StateProps => ({
+  currentPage: state.navigation.currentPage,
+});
+
+const NavMenu = connect(mapStateToProps)(NavMenuInner);
+
+export default NavMenu;

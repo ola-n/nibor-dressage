@@ -1,7 +1,7 @@
 
 import React from 'react';
 import styled from '@emotion/styled';
-import { GatsbyImage, getImage } from 'gatsby-plugin-image';
+import { GatsbyImage, getImage, ImageDataLike } from 'gatsby-plugin-image';
 
 import { breakpoints, spacing } from '@spec/ui-spec';
 import { colors } from '@spec/colors/';
@@ -13,6 +13,25 @@ import { Button } from '../Button';
 import ArrowLink from '@components/ArrowLink';
 
 import largeArrowBlue from '@images/common/arrow-large-blue.svg';
+
+interface ArticleNode {
+  node: {
+    frontmatter: {
+      title: string;
+      path: string;
+      image: ImageDataLike;
+    };
+    excerpt: string;
+  };
+}
+
+interface NewsSectionProps {
+  firstArticles: ArticleNode[];
+}
+
+interface NewsSectionState {
+  selectedIndex: number;
+}
 
 const cardWidth = {
   xTiny: 270,
@@ -225,8 +244,8 @@ const ArrowNext = styled('img')(
     }
 );
 
-export class NewsSection extends React.Component {
-  state = {
+export class NewsSection extends React.Component<NewsSectionProps, NewsSectionState> {
+  state: NewsSectionState = {
     selectedIndex: 0,
   };
 

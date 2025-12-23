@@ -2,6 +2,7 @@ import React, { ReactNode } from 'react';
 import { Provider } from 'react-redux';
 import { createStore as reduxCreateStore, compose, applyMiddleware } from 'redux';
 import rootReducer from './';
+import { SiteProvider } from './SiteContext';
 
 const middlewares: any[] = [];
 
@@ -25,7 +26,11 @@ interface WrapperProps {
   element: ReactNode;
 }
 
-export default ({ element }: WrapperProps) => (
-  <Provider store={createStore()}>{element}</Provider>
+const ReduxWrapper = ({ element }: WrapperProps) => (
+  <Provider store={createStore()}>
+    <SiteProvider>{element}</SiteProvider>
+  </Provider>
 );
+
+export default ReduxWrapper;
 

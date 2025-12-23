@@ -1,10 +1,11 @@
-import React, { useState, ReactNode } from 'react';
+import React, { useState, useEffect, ReactNode } from 'react';
 import Helmet from 'react-helmet';
 import styled from '@emotion/styled';
 import { Global, css } from '@emotion/react';
 
 import { getScrollBarWidth } from '../utils/getScrollBarWidth';
 import config from '../config/siteConfig';
+import { useSiteContext, SiteSection } from '../state/SiteContext';
 
 /* Components */
 import Navbar from './Navbar';
@@ -36,12 +37,19 @@ const Root = styled('div')({
 });
 
 interface Props {
-  page?: string;
+  section?: SiteSection;
   children?: ReactNode;
 }
 
-const Layout = ({ page, children }: Props) => {
+const Layout = ({ section, children }: Props) => {
   const [navMenuOpen, setOpen] = useState(false);
+  const { setSection } = useSiteContext();
+
+  useEffect(() => {
+    if (section) {
+      setSection(section);
+    }
+  }, [section, setSection]);
 
   function toggleNavMenu() {
     setOpen(!navMenuOpen);
@@ -51,7 +59,7 @@ const Layout = ({ page, children }: Props) => {
     <Root>
       <Helmet>
         <link
-          href="https://fonts.googleapis.com/css?family=Poppins:500,600,700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500&family=Poppins:wght@500;600;700&display=swap"
           rel="stylesheet"
         />
         <body className={navMenuOpen ? 'no-scroll' : ''} />
@@ -59,7 +67,7 @@ const Layout = ({ page, children }: Props) => {
       </Helmet>
       <Global styles={globalStyles} />
       <Navbar navMenuOpen={navMenuOpen} setOpen={toggleNavMenu} />
-      <main style={{ minHeight: '80vh' }}>{children}</main>
+      <main>{children}</main>
       <Footer />
     </Root>
   );

@@ -1,22 +1,25 @@
-
 import React from 'react';
 import styled from '@emotion/styled';
-import { GatsbyImage, getImage } from 'gatsby-plugin-image';
+import { GatsbyImage, getImage, ImageDataLike } from 'gatsby-plugin-image';
 
 import { breakpoints } from '@spec/ui-spec';
 import { colors } from '@spec/colors/';
 
 import { Banner, MainContainer } from '@components/Grid';
 
-const HeroRoot = styled(Banner)(
+interface HeroRootProps {
+  background?: string;
+  backgroundColor?: string;
+}
+
+const HeroRoot = styled(Banner)<HeroRootProps>(
   {
     color: colors.primary_white,
     position: 'relative',
     overflow: 'hidden',
   },
-  ({ background }) => !!background && { background: background },
-  ({ backgroundColor }) =>
-    !!backgroundColor && { backgroundColor: backgroundColor }
+  ({ background }) => !!background && { background },
+  ({ backgroundColor }) => !!backgroundColor && { backgroundColor }
 );
 
 const HeroContent = styled(MainContainer)({
@@ -58,7 +61,11 @@ const Spacer = styled.div({
   },
 });
 
-const TildedImageWrapper = styled.div(
+interface TildedImageWrapperProps {
+  wide?: boolean;
+}
+
+const TildedImageWrapper = styled.div<TildedImageWrapperProps>(
   {
     width: '100%',
     height: '100%',
@@ -124,7 +131,16 @@ const MobileImageWrapper = styled.div({
   },
 });
 
-export const HeroSection = ({
+interface HeroSectionProps {
+  background?: string;
+  backgroundColor?: string;
+  heroImageDesktop: ImageDataLike;
+  heroImageMobile?: ImageDataLike;
+  children: React.ReactNode;
+  wide?: boolean;
+}
+
+export const HeroSection: React.FC<HeroSectionProps> = ({
   background,
   backgroundColor,
   heroImageDesktop,

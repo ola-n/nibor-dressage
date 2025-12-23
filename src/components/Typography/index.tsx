@@ -266,7 +266,11 @@ export const Body3 = styled.div(
   space,
   ({ bold }) => !!bold && { fontWeight: `${fontWeight.semiBold} !important` }
 );
-export const NavbarLink = styled(Link)(
+interface NavbarLinkProps {
+  selected?: boolean;
+}
+
+export const NavbarLink = styled(Link)<NavbarLinkProps>(
   navBarText,
   color,
   space,
@@ -276,7 +280,11 @@ export const NavbarLink = styled(Link)(
       color: colors.primary_yellow,
     }
 );
-export const NavMenuLink = styled.div(
+interface NavMenuLinkProps {
+  selected?: boolean;
+}
+
+export const NavMenuLink = styled.div<NavMenuLinkProps>(
   navMenuText,
   color,
   space,
